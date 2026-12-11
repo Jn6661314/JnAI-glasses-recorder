@@ -1,0 +1,18 @@
+# 构建产物
+build/
+*.apk
+*.idsig
+*.dex
+*.class
+
+# 第三方引擎/模型/签名（不提交）
+engine/
+llm/
+*.jks
+*.keystore
+
+# 本地环境
+*.log
+.DS_Store
+__pycache__/
+node_modules/
