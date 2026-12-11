@@ -1,0 +1,13 @@
+{
+  "name": "jnai-ai-proxy",
+  "version": "1.0.0",
+  "description": "JnAI cloud AI proxy backed by WorkBuddy keyless LLM",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "dev",
+    "ws": "^8.23.2"
+  }
+}

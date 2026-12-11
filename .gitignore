@@ -1,0 +1,5 @@
+node_modules/
+*.log
+model/
+*.onnx
+.DS_Store
