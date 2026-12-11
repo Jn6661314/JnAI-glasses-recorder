@@ -74,7 +74,7 @@ function closeAiNotifyBar(){
 }
 
 // 这些 Java 方法无参数，调用时不能传参（否则 WebView 抛异常返回 null）
-const NO_ARG = ['startBtScan','stopBtScan','getBtDevices','getNotes','getTracks','asrStatus','initAsr','recognizeTest','stopRecordTranslate','stopRecord','startRecord','startLiveAsr','stopLiveAsr','getTranslations','getTransLines','clearTranslations','diarizeStatus','diarizeLastRecording','diarizeLastRecordingAsync','resetDiarizer','stopPlayback','playbackStatus','playbackPosition','playbackDuration','getLivePoints','getLastTrackPoints','startIntercom','stopIntercom','intercomStatus','initLlm','llmStatus','retryLlm','llmLogs','refreshLocation','currentLocation','openLocationSettings','stopRecordFast','startLiveAsrChunk','stopLiveAsrChunk','noteDebug','recDiag','switchToMediaRecorder','startTracking','stopTracking','aiQueueStatus','restoreAiQueue','btConnStatus','micStatus','getAiCache','recStatus','resumePlayback','pausePlayback','stopMicMonitor','appExit'];
+const NO_ARG = ['startBtScan','stopBtScan','getBtDevices','getNotes','getTracks','asrStatus','initAsr','recognizeTest','stopRecordTranslate','stopRecord','startRecord','startLiveAsr','stopLiveAsr','getTranslations','getTransLines','clearTranslations','diarizeStatus','diarizeLastRecording','diarizeLastRecordingAsync','resetDiarizer','stopPlayback','playbackStatus','playbackPosition','playbackDuration','getLivePoints','getLastTrackPoints','startIntercom','stopIntercom','intercomStatus','initLlm','llmStatus','retryLlm','llmLogs','refreshLocation','currentLocation','openLocationSettings','stopRecordFast','startLiveAsrChunk','stopLiveAsrChunk','noteDebug','recDiag','switchToMediaRecorder','startTracking','stopTracking','aiQueueStatus','restoreAiQueue','btConnStatus','micStatus','getAiCache','recStatus','resumePlayback','pausePlayback','stopMicMonitor','appExit','getCloudConfig','clearAll','listRecordings','testStorage','cloudStreamStatus','cloudSttHealth','startMicMonitor'];
 /**
  * 调用原生方法：支持任意参数，最后一个函数参数当作回调。
  * 数字/布尔保持原类型（int 参数才能正确接收），其余转字符串。
@@ -1960,7 +1960,11 @@ function startRecReal(){
     state.recording=true; state.recStart=Date.now();
     state.noteLiveSrc=''; state.noteSegments=[]; state.noteCurrentSeg=null; state.noteLastSpeaker=-1;
     state.recLevels=[];
-    if(cloudStreamEnabled()) cloudStreamStart();
+    // 强制同步云端开关给原生：APP 重启后原生 cloudStreamOn 可能未从 prefs 恢复，
+    // 导致 WS 连上但原生不推 PCM（蓝框空）。cloudFallbackTried 每次录音重置。
+    cloudFallbackTried=false;
+    if(cloudStreamEnabled() && cloudBase()){ call('setCloudStream','on'); cloudStreamStart(); }
+    else call('setCloudStream','off');
     call('startRecord',''); call('initAsr','');
     document.getElementById('rechint').textContent='正在录音…再次点击结束';
     const box=document.getElementById('note-live');
@@ -2446,6 +2450,7 @@ function toggleCloudStream(){
   const on=cloudStreamEnabled();
   cloudStreamLocal=!on;               // 本地立即生效，保证能开也能关
   call('setCloudStream', cloudStreamLocal?'on':'off');
+  if(!cloudStreamLocal) cloudStreamStop();  // 关闭开关立即断开，避免后台仍推流
   toast(cloudStreamLocal?'已开启云端实时识别（录音时生效）':'已关闭云端实时识别');
   render();
 }
@@ -2473,9 +2478,11 @@ function cloudStreamStart(){
       if(m.type==='ready') return;
       const sp=(typeof m.speaker==='number'&&m.speaker>=0)?m.speaker:0;
       const tag=(typeof m.start_ms==='number')?(' ['+fmtMs(m.start_ms)+']'):'';
-      if(m.type==='partial'){ cloudPartialText=(m.text||'')+tag; renderCloudLive(); }
+      // 蓝框也显示发言人（跟随用户自定义名称），让云端分角色结果一眼可见
+      const spTag='['+speakerName(sp)+'] ';
+      if(m.type==='partial'){ cloudPartialText=spTag+(m.text||'')+tag; renderCloudLive(); }
       else if(m.type==='final'){
-        cloudFinalText+=(m.text||'')+tag+' '; cloudPartialText=''; renderCloudLive();
+        cloudFinalText+=spTag+(m.text||'')+tag+' '; cloudPartialText=''; renderCloudLive();
         if(m.text && !state.f2fRecording) updateNoteLiveStream(m.text, sp, m.start_ms);
       }
       else if(m.type==='error'){ toast('云端识别：'+(m.message||'错误').slice(0,30)); cloudStreamStop(); }
