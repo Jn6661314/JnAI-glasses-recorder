@@ -34,11 +34,11 @@ LLM_SO_DIR32 = LLM_DIR / 'smolchat/jni/armeabi-v7a'
 LLM_MODEL  = LLM_DIR / 'qwen2.5-0.5b-instruct-q4_0.gguf'
 WITH_LLM   = '--no-llm' not in sys.argv
 
-OUT=Path('F:/WorkBuddy/bivdiko_build_fix44')  # 使用全新目录，避免覆盖旧构建产物
+OUT=Path(os.environ.get('JNAI_BUILD_OUT', str(ROOT / 'build')))
 SRC=ROOT/'src'
 GEN=OUT/'gen'; CLASSES=OUT/'classes'; DEXOUT=OUT/'dexout'
 UNSIGNED=OUT/'unsigned.apk'; ALIGNED=OUT/'aligned.apk'
-FINAL=Path('F:/WorkBuddy/JnAI_app_fix44.apk')  # 输出到 F 盘，避免 C 盘空间不足
+FINAL=Path(os.environ.get('JNAI_OUT_APK', str(ROOT / 'JnAI-glasses-release.apk')))
 
 def run(cmd, env=None, cwd=None):
     print('+', ' '.join(str(x) for x in cmd))
