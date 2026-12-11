@@ -1,6 +1,23 @@
 # Bluetooth Glasses Recorder (JnAI)
 
-面向蓝牙眼镜/耳机的录音与转写 Android APP。核心特性：
+面向蓝牙眼镜/耳机的录音与转写 Android APP。
+
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center"><b>首页 · 设备与录音场景</b></td>
+    <td align="center"><b>智能工具箱 · AI 摘要与工具</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/home.png" alt="首页" width="300"></td>
+    <td><img src="docs/screenshots/toolbox.png" alt="智能工具箱" width="300"></td>
+  </tr>
+</table>
+
+首页可管理蓝牙眼镜连接、选择录音用途；手记里的智能工具箱提供本地/在线摘要、润色、待办、纪要与问答。录音页支持实时转写、说话人标注与音量声波显示。
+
+## 核心特性：
 
 - 蓝牙 SCO 通话音频采集（可选手机麦克风），支持实时声波电平显示
 - 本地实时语音转写与说话人区分（SenseVoice，sherpa-onnx）,保障隐私
